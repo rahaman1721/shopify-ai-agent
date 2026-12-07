@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="assets/animated-banner.svg" width="100%" alt="Shopify AI Autonomous Shopping Agent" />
+</div>
+
 # 🛒 Shopify AI Agent
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/rahaman1721/shopify-ai-agent)
