@@ -1,4 +1,3 @@
-import React from 'react'
 import type { ProductCard as ProductCardType } from '../types'
 
 interface Props {
