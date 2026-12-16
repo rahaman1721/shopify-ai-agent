@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import type { ChatMessage, SSEEvent, ProductCard, ToolCallLog } from '../types'
 import { ProductCardComponent } from './ProductCard'
 

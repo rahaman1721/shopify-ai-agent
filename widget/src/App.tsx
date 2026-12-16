@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import ChatWindow from './components/ChatWindow';
+import { useState, useCallback } from 'react';
+import { ChatWindow } from './components/ChatWindow';
 
 export default function App() {
   const [isOpen, setIsOpen] = useState(false);
