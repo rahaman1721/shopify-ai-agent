@@ -205,8 +205,7 @@ shopify-ai-agent/
 
 </div>
 
-### 🔍 ATS Search Tags & Hiring Hashtags
-#AIApplicationDeveloper #GenAIEngineer #PythonFastAPI #GeminiAI #ShopifyDeveloper #React19 #TypeScript #SSE #Ecommerce #ChennaiJobs #MaduraiJobs #SingaporeJobs #DubaiJobs #SaudiArabiaJobs #ImmediateJoiner
+<!-- Technical & Role Keywords: AIApplicationDeveloper, GenAIEngineer, PythonFastAPI, GeminiAI, ShopifyDeveloper, React19, TypeScript, SSE, Ecommerce, ChennaiJobs, MaduraiJobs, SingaporeJobs, DubaiJobs, SaudiArabiaJobs, ImmediateJoiner -->
 
 <div align="center">
   <sub>Designed, Engineered & Security-Verified by Obaidhur Rahaman © 2026</sub>
