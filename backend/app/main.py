@@ -2,8 +2,9 @@
 Shopify AI Agent — FastAPI Application Entry Point
 """
 from contextlib import asynccontextmanager
+from typing import cast
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -31,8 +32,13 @@ app = FastAPI(
 )
 
 # Rate limiting
+def _rate_limit_handler(request: Request, exc: Exception) -> Response:
+    """Delegate RateLimitExceeded with a Starlette-compatible signature."""
+    return _rate_limit_exceeded_handler(request, cast(RateLimitExceeded, exc))
+
+
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_exception_handler(RateLimitExceeded, _rate_limit_handler)
 
 # CORS — only allow your frontend origins
 app.add_middleware(
