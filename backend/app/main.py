@@ -2,15 +2,15 @@
 Shopify AI Agent — FastAPI Application Entry Point
 """
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
-from app.routers import chat
 from app.core.config import settings
-
+from app.routers import chat
 
 limiter = Limiter(key_func=get_remote_address)
 

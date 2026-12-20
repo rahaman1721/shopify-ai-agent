@@ -4,11 +4,12 @@ Handles: tool calls, response streaming, tool call logging, guardrails.
 """
 import json
 import time
+
 import google.generativeai as genai
 
 from app.core.config import settings
+from app.services import policies, shopify
 from app.tools.definitions import TOOL_DEFINITIONS
-from app.services import shopify, policies
 
 genai.configure(api_key=settings.gemini_api_key)
 
@@ -16,10 +17,12 @@ SYSTEM_PROMPT = """You are a helpful shopping assistant for this store.
 You help customers find products, check orders, and understand store policies.
 
 STRICT RULES — always follow these:
-1. NEVER invent or guess prices, stock levels, or delivery dates. Always use tool results.
+1. NEVER invent or guess prices, stock levels, or delivery dates. Always use tool
+   results.
 2. NEVER answer questions unrelated to shopping (no coding help, news, general chat).
 3. For order status, ALWAYS ask for both order number AND email before calling the tool.
-4. If you are unsure or cannot help, say: "Let me connect you with our support team at support@store.com"
+4. If you are unsure or cannot help, say:
+   "Let me connect you with our support team at support@store.com"
 5. Respond in the same language the customer uses (Tamil or English).
 6. Keep responses friendly, concise, and helpful.
 7. When showing products, always include the price and availability.
@@ -65,7 +68,9 @@ async def run_agent(session_id: str, user_message: str):
 
         # Check if Gemini wants to call tools
         tool_calls = [
-            part for part in content.parts if hasattr(part, "function_call") and part.function_call.name
+            part
+            for part in content.parts
+            if hasattr(part, "function_call") and part.function_call.name
         ]
 
         if tool_calls:
@@ -95,16 +100,20 @@ async def run_agent(session_id: str, user_message: str):
                 yield f"data: {json.dumps(log_event)}\n\n"
 
                 # If tool returned products, also send product cards
-                if tool_name in ("search_products", "recommend_products") and isinstance(tool_output, list):
+                if tool_name in (
+                    "search_products",
+                    "recommend_products",
+                ) and isinstance(tool_output, list):
                     for product in tool_output[:5]:
                         card_event = {"type": "product_card", "data": product}
                         yield f"data: {json.dumps(card_event)}\n\n"
 
+                tool_payload = json.dumps(tool_output, ensure_ascii=False)
                 tool_results.append(
                     genai.protos.Part(
                         function_response=genai.protos.FunctionResponse(
                             name=tool_name,
-                            response={"result": json.dumps(tool_output, ensure_ascii=False)},
+                            response={"result": tool_payload},
                         )
                     )
                 )
@@ -134,7 +143,11 @@ async def run_agent(session_id: str, user_message: str):
             return
 
     # Safety: max tool calls exceeded
-    yield f"data: {json.dumps({'type': 'text', 'content': 'I am having trouble processing your request. Please try again or contact support@store.com'})}\n\n"
+    fallback_msg = (
+        "I am having trouble processing your request. "
+        "Please try again or contact support@store.com"
+    )
+    yield f"data: {json.dumps({'type': 'text', 'content': fallback_msg})}\n\n"
     yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
 
