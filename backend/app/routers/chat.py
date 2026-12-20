@@ -1,13 +1,14 @@
 """Chat router — POST /api/chat with SSE streaming response."""
 import uuid
+
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
+from app.core.config import settings
 from app.models.schemas import ChatRequest
 from app.services.gemini_agent import run_agent
-from app.core.config import settings
 
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)

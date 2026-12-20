@@ -15,7 +15,10 @@ TOOL_DEFINITIONS = [
             "properties": {
                 "query": {
                     "type": "string",
-                    "description": "Search keyword e.g. 'blue pegboard', 'storage shelf under 2000'",
+                    "description": (
+                        "Search keyword e.g. 'blue pegboard', "
+                        "'storage shelf under 2000'"
+                    ),
                 },
                 "max_results": {
                     "type": "integer",
@@ -30,14 +33,18 @@ TOOL_DEFINITIONS = [
         "name": "get_product_details",
         "description": (
             "Get complete details of a specific product including all variants, "
-            "sizes, colors, and stock. Use when the customer asks about a specific product."
+            "sizes, colors, and stock. "
+            "Use when the customer asks about a specific product."
         ),
         "parameters": {
             "type": "object",
             "properties": {
                 "handle": {
                     "type": "string",
-                    "description": "Shopify product handle (URL slug) e.g. 'tulai-pegboard-set'",
+                    "description": (
+                        "Shopify product handle (URL slug) "
+                        "e.g. 'tulai-pegboard-set'"
+                    ),
                 }
             },
             "required": ["handle"],
@@ -47,8 +54,8 @@ TOOL_DEFINITIONS = [
         "name": "check_order_status",
         "description": (
             "Check a customer's order status. "
-            "ALWAYS collect both order_number AND email from the customer before calling this tool. "
-            "Never call this tool without both values."
+            "ALWAYS collect both order_number AND email from the customer "
+            "before calling this tool. Never call this tool without both values."
         ),
         "parameters": {
             "type": "object",
@@ -67,7 +74,9 @@ TOOL_DEFINITIONS = [
     },
     {
         "name": "get_store_policy",
-        "description": "Get store policies on shipping, returns, refunds, exchanges, or warranty.",
+        "description": (
+            "Get store policies on shipping, returns, refunds, exchanges, or warranty."
+        ),
         "parameters": {
             "type": "object",
             "properties": {
@@ -93,7 +102,10 @@ TOOL_DEFINITIONS = [
                 "recommendation_type": {
                     "type": "string",
                     "enum": ["similar", "complementary"],
-                    "description": "similar = same category, complementary = goes well with",
+                    "description": (
+                        "similar = same category, "
+                        "complementary = goes well with"
+                    ),
                 },
             },
             "required": ["product_handle"],

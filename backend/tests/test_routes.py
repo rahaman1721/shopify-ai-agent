@@ -1,6 +1,6 @@
 """FastAPI app integration tests."""
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)
@@ -13,7 +13,10 @@ def test_health_check():
 
 
 def test_chat_empty_message():
-    response = client.post("/api/chat", json={"message": "", "session_id": "test-session-001"})
+    response = client.post(
+        "/api/chat",
+        json={"message": "", "session_id": "test-session-001"},
+    )
     assert response.status_code == 422  # Pydantic validation rejects empty string
 
 

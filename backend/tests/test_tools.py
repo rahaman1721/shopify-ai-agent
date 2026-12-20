@@ -2,7 +2,6 @@
 Tests for Shopify AI Agent tools and routes.
 Run: pytest tests/ -v
 """
-import pytest
 from app.services.policies import get_store_policy
 
 

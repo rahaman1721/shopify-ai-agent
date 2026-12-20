@@ -3,8 +3,8 @@ Shopify API service — GraphQL Storefront + REST Admin API calls.
 No API keys are ever returned to the frontend or Gemini.
 """
 import httpx
-from app.core.config import settings
 
+from app.core.config import settings
 
 STOREFRONT_URL = f"https://{settings.shopify_store_domain}/api/2024-10/graphql.json"
 ADMIN_URL = f"https://{settings.shopify_store_domain}/admin/api/2024-10"
@@ -37,7 +37,9 @@ async def search_products(query: str, max_results: int = 5) -> list[dict]:
             STOREFRONT_URL,
             json={"query": gql, "variables": {"query": query, "first": max_results}},
             headers={
-                "X-Shopify-Storefront-Access-Token": settings.shopify_storefront_access_token,
+                "X-Shopify-Storefront-Access-Token": (
+                    settings.shopify_storefront_access_token
+                ),
                 "Content-Type": "application/json",
             },
             timeout=10.0,
@@ -49,18 +51,21 @@ async def search_products(query: str, max_results: int = 5) -> list[dict]:
         node = edge["node"]
         min_price = node["priceRange"]["minVariantPrice"]
         max_price = node["priceRange"]["maxVariantPrice"]
+        min_amt = f"₹{float(min_price['amount']):.0f}"
+        max_amt = f"₹{float(max_price['amount']):.0f}"
         price_str = (
-            f"₹{float(min_price['amount']):.0f}"
+            min_amt
             if min_price["amount"] == max_price["amount"]
-            else f"₹{float(min_price['amount']):.0f} – ₹{float(max_price['amount']):.0f}"
+            else f"{min_amt} – {max_amt}"
         )
+        feat_img = node["featuredImage"]
         products.append({
             "title": node["title"],
             "handle": node["handle"],
             "price": price_str,
             "availability": "In Stock" if node["availableForSale"] else "Out of Stock",
             "url": f"https://{settings.shopify_store_domain}/products/{node['handle']}",
-            "image_url": node["featuredImage"]["url"] if node["featuredImage"] else None,
+            "image_url": feat_img["url"] if feat_img else None,
         })
     return products
 
@@ -94,7 +99,9 @@ async def get_product_details(handle: str) -> dict | None:
             STOREFRONT_URL,
             json={"query": gql, "variables": {"handle": handle}},
             headers={
-                "X-Shopify-Storefront-Access-Token": settings.shopify_storefront_access_token,
+                "X-Shopify-Storefront-Access-Token": (
+                    settings.shopify_storefront_access_token
+                ),
                 "Content-Type": "application/json",
             },
             timeout=10.0,
@@ -144,13 +151,19 @@ async def check_order_status(order_number: str, email: str) -> dict:
 
     orders = data.get("orders", [])
     if not orders:
-        return {"found": False, "message": "Order not found. Please check your order number."}
+        return {
+            "found": False,
+            "message": "Order not found. Please check your order number.",
+        }
 
     order = orders[0]
 
     # SECURITY: verify email matches before returning any data
     if order.get("email", "").lower() != email.lower():
-        return {"found": False, "message": "Order not found. Please check your order number and email."}
+        return {
+            "found": False,
+            "message": "Order not found. Please check your order number and email.",
+        }
 
     return {
         "found": True,
